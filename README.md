@@ -1,0 +1,26 @@
+# ToyShell
+
+My little *toy* shell written in C (for learning how shells work).
+
+## About the Repo
+
+I have a project structure and Makefile which allows for running different entry points to the program. Directory structure of source files is inspired by Go:
+
+```sh
+|-- src/
+|   |-- cmd/        # entry points (default = main.c)
+|   |-- internal/   # internal libraries
+```
+
+### Using make
+
+You can chose which target in `src/cmd/` to build and run as follows:
+
+```sh
+# <default> -> src/cmd/main.c
+make            # build and run with <default> (clean first)
+make run        # build and run with <default>
+make run/file   # build and run with src/cmd/<file>.c
+make build      # build with <default>
+make dist/file  # build with src/cmd/<file>.c
+```
