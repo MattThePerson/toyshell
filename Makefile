@@ -1,7 +1,8 @@
 .SECONDARY:
 
 CC = gcc
-CFLAGS = -std=c99 -g -Wall -Wextra -Wwrite-strings -Wshadow -Wformat=2 -Wnull-dereference
+# CFLAGS = -std=c99 -g -Wall -Wextra -Wwrite-strings -Wshadow -Wformat=2 -Wnull-dereference
+CFLAGS = -std=c99 -g
 
 SRC = src
 OBJ = obj

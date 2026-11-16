@@ -7,9 +7,9 @@
 #include <unistd.h>
 // #include <signal.h>
 #include "../internal/helper.h"
-// #include "../internal/log.h"
+#include "../internal/ansi.h"
 
-#define BUFFER_L 1024 // 2^10
+#define BUFFER_L 4096 // 2^12
 #define BUFFER_M 256  // 2^8
 #define BUFFER_S 64   // 2^6
 
@@ -51,19 +51,6 @@ void getcwd_(char *buf, size_t len) {
     strcpy(buf, cwd_);
 }
 
-#define RESET "\e[0m"
-#define YELLOW "\e[0;33m"
-#define YELLOWB "\e[1;33m"
-#define YELLOWBI "\e[1;93m"
-#define GREEN "\e[0;32m"
-#define GREENB "\e[1;32m"
-#define GREENU "\e[4;32m"
-#define GREENI "\e[0;92m"
-#define REDB "\e[1;31m"
-#define CYAN "\e[1;36m"
-#define BLUE "\e[0;94m"
-#define PURPLE "\e[0;35m"
-
 // TODO: figure out why only eats one C-c
 void signalHandler(int sig) { printf("Interrupt handled: %d", sig); }
 
@@ -71,16 +58,20 @@ int main() {
 
     // signal(SIGINT, signalHandler);
 
-    char buffer[BUFFER_M];
+    const char *HOME = getenv("HOME");
+    // const char *HOST = getenv("PWD");
+    //
+    // DEBUGS(HOST);
+
+    // setenv("TEST", "1234", 0);
+
+    char buffer[BUFFER_L];
     char *words[BUFFER_S];
     char *cmd;
     char cwd[BUFFER_M];
     char prevwd[BUFFER_M];
     int status = 0;
-    const char *login = getlogin();
-    char home[BUFFER_M] = "/home/";
-    strcat(home, login);
-    char showdir[BUFFER_M];
+    char showdir[BUFFER_S];
     const char *prompt_symbol = "£";
 
     getcwd_(cwd, BUFFER_M);
@@ -88,20 +79,32 @@ int main() {
     while (1) {
 
         // get input
-        get_showdir(cwd, home, showdir, BUFFER_M);
+        get_showdir(cwd, HOME, showdir, BUFFER_S);
         const char *statuscol = GREENI;
         if (status > 0) {
             statuscol = REDB;
         }
         printf("%s%d %s%s %s%s%s ", statuscol, status, BLUE, showdir, YELLOWBI, prompt_symbol,
                RESET);
+        memset(buffer, 0, BUFFER_L);
         get_user_input(buffer, BUFFER_L);
-        size_t n = split_shell_command(buffer, words, BUFFER_L);
-        if (n == 0) {
+        if (split_shell_command(buffer, words, BUFFER_L) == 0) {
             continue;
         }
+
+        // Save into command history
+        // ...
+
+        if (words[0][0] == '#') {
+            continue;
+        }
+
+        // preprocess command
+        // expand_subcommands(words, BUFFER_S);
+        expand_envvars(buffer, BUFFER_L, words, BUFFER_S);
+        // expand_braces(words, BUFFER_S); // NOTE: rethink
+
         cmd = words[0];
-        // print_words(words, n);
 
         // builtin: exit (special)
         if (strcmp(cmd, "exit") == 0 || strcmp(cmd, "qu") == 0) {
@@ -112,7 +115,7 @@ int main() {
         if (strcmp(cmd, "cd") == 0) {
             char *dst = words[1];
             if (dst == NULL) {
-                chdir(home);
+                chdir(HOME);
             } else if (strcmp(dst, "-") == 0) {
                 chdir(prevwd);
             } else {
@@ -135,6 +138,7 @@ int main() {
         }
         waitpid(pid, &status, 0);
     }
+
     puts("bye <3");
     return 0;
 }
