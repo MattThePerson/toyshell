@@ -1,2 +1,2 @@
 CompileFlags:
-  Add: [-Wwrite-strings]
+  Add: [-Wall -Wextra -Wwrite-strings]

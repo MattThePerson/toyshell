@@ -4,21 +4,60 @@ My little *toy* shell written in C (for learning how shells work).
 
 ## TODO
 
+- [ ] env vars
+    - [ ] access
+    - [ ] set using `NAME=value`
+    - [ ] pass to subpr
+
 - [ ] Capture C-c (don't exit)
 - [ ] move cursor left and right with arrow keys
-- [ ] give subproc env vars
-- [ ] ability to set env vars
 - [ ] get previous return code with "echo $?"
 - [ ] [input_processing] quotes as words
 - [ ] [input_processing] handle scrolling
 - [ ] [input_processing] {} shell expansion
 - [ ] [input_processing] handle C-d
-- [ ] [shell_builtins] chdir
 - [ ] [shell_builtins] type
-- [ ] autocomplete (send chars to stdin?)
-- [ ] [stderr] proper error msg from subproc
+- [ ] [shell_builtins] alias
+- [ ] [stderr] proper error msg (and return code) from subproc
 - [ ] [input_processing] expand ~ to home
+- [ ] autocomplete (send chars to stdin?)
+- [ ] sourcing from .rc files
+- [ ] piping, >, >>
+- [ ] # comments (disable)
+- [ ] command history
+- [ ] cwd history
+- [x] [shell_builtins] chdir
 - [x] '\\' to avoid sending input with newline
+
+## Documenting
+
+### Status codes
+
+```sh
+# non existant command
+bash:  127
+toysh: 256 (errno 2)
+
+# interrupt fzf
+bash:  130
+toysh: 33280 (errno 2)
+
+# python3 -asd (invalid python flags)
+bash:  2
+toysh: 512
+```
+
+### Shell builtins
+
+```sh
+type [-a]
+cd [-, -n]
+source
+alias
+echo        # optional: both exe and builtin
+exit        # special (according to sh)
+jobs/fg
+```
 
 ## About the Repo
 

@@ -16,5 +16,6 @@
 
 #define DEBUGS(X) DEBUG("[string] '%s'", X);
 #define DEBUGD(X) DEBUG("[int] '%d'", X);
+#define DEBUGZU(X) DEBUG("[size_t] '%zu'", X);
 
 #endif // TSH_LOG_H
