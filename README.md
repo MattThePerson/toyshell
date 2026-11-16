@@ -2,6 +2,21 @@
 
 My little *toy* shell written in C (for learning how shells work).
 
+## TODO
+
+- [ ] Capture C-c (don't exit)
+- [ ] move cursor left and right with arrow keys
+- [ ] give subproc env vars
+- [ ] ability to set env vars
+- [ ] get previous return code with "echo $?"
+- [ ] [input_processing] quotes as words
+- [ ] [input_processing] {} shell expansion
+- [ ] [shell_builtins] chdir
+- [ ] [shell_builtins] type
+- [ ] autocomplete (send chars to stdin?)
+- [ ] [stderr] proper error msg from subproc
+- [x] '\\' to avoid sending input with newline
+
 ## About the Repo
 
 I have a project structure and Makefile which allows for running different entry points to the program. Directory structure of source files is inspired by Go:
