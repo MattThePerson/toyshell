@@ -6,6 +6,8 @@
 #include <string.h>
 #include <sys/wait.h>
 #include <unistd.h>
+// #include <signal.h>
+#include "../internal/helper.h"
 
 // char *ascol(char *str, char *col) {
 //     char *S;
@@ -16,14 +18,14 @@
 #define N 1024
 
 // NOTE: temp function
-void print_words() {
-    // for (size_t i = 0; i < n + 1; i++) {
-    //     if (words[i] == NULL) {
-    //         printf("NULLLL\n");
-    //         continue;
-    //     }
-    //     printf("w[%zu]: '%s'\n", i, words[i]);
-    // }
+void print_words(char **words, size_t n) {
+    for (size_t i = 0; i < n + 1; i++) {
+        // if (words[i] == NULL) {
+        //     printf("NULLLL\n");
+        //     continue;
+        // }
+        printf("w[%zu]: '%s'\n", i, words[i]);
+    }
 }
 
 void get_user_input(char *buffer) {
@@ -48,50 +50,16 @@ void get_user_input(char *buffer) {
     buffer[idx] = '\0';
 }
 
-// TODO: add parsing of quote as single words
-size_t parse_command_words(char *raw, char **words, size_t max_len) {
-    // const char *throwchars = " \\\n\t\r\0"; // TODO: check if *p2 in here
-    if (*raw == '\0') {
-        return 0;
-    }
-    size_t count = 0;
-    char *p1 = raw;
-    char *p2 = raw;
-    bool valid_char_flag = false;
-    bool dquotes_open = false;
-    bool squotes_open = false;
-    size_t i = 0;
-    while (i++ < max_len) {
-        if (*p2 == ' ' || *p2 == '\\' || *p2 == '\n' || *p2 == '\t' ||
-            *p2 == '\0') {
-            if (valid_char_flag) {
-                words[count++] = p1;
-                valid_char_flag = false;
-            }
-            if (*p2 == '\0') {
-                break;
-            }
-            *p2 = '\0';
-            p1 = p2 + 1;
-        } else if (!valid_char_flag) {
-            valid_char_flag = true;
-        }
-        p2++;
-    }
-    words[count] = NULL;
-    return count;
-}
-
 void getcwd_(char *buf, size_t len) {
     char *cwd_ = getcwd(buf, len);
     strcpy(buf, cwd_);
 }
 
-char *get_showdir(char *path, char *home) {
+void get_showdir(char *path, char *home, char *showdir) {
     if (strcmp(path, home) == 0) {
-        return "~";
+        strcpy(showdir, "~");
     }
-    char *delim = "/";
+    const char *delim = "/";
     char *name = strtok(path, delim);
     char *prevname;
     while (1) {
@@ -101,7 +69,7 @@ char *get_showdir(char *path, char *home) {
         prevname = name;
         name = strtok(NULL, delim);
     }
-    return prevname;
+    strcpy(showdir, prevname);
 }
 
 #define RESET "\e[0m"
@@ -111,9 +79,17 @@ char *get_showdir(char *path, char *home) {
 #define GREEN "\e[1;32m"
 #define RED "\e[1;31m"
 #define CYAN "\e[1;36m"
+#define BLUE "\e[0;94m"
 #define PURPLE "\e[0;35m"
 
+// TODO: figure out why only eats one C-c
+void signalHandler(int sig) {
+    printf("Interrupt handled: %d", sig);
+}
+
 int main() {
+
+    // signal(SIGINT, signalHandler);
 
     char buffer[N];
     char *words[64];
@@ -122,28 +98,31 @@ int main() {
     char dirname[256];
     char prevwd[256];
     int status = 0;
-    char *login = getlogin();
+    const char *login = getlogin();
     char home[256];
-    char *showdir;
-
     sprintf(home, "/home/%s", login);
+    char showdir[128];
+    const char *prompt_icon = "£";
+
     getcwd_(cwd, 256);
 
     while (1) {
+
         // get input
-        showdir = get_showdir(cwd, home);
-        char *statuscol = GREEN;
+        get_showdir(cwd, home, showdir);
+        const char *statuscol = GREEN;
         if (status > 0) {
             statuscol = RED;
         }
         printf(
             "%s%d %s%s %s%s%s ",
             statuscol, status,
-            CYAN, showdir,
-            YELLOWBI, "£", RESET
+            BLUE, showdir,
+            // BLUE, "~/[1]/toyshell",
+            YELLOWBI, prompt_icon, RESET
         );
         get_user_input(buffer);
-        size_t n = parse_command_words(buffer, words, N);
+        size_t n = split_shell_command(buffer, words, N);
         cmd = words[0];
         // print_words(words, n);
 

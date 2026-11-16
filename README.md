@@ -10,11 +10,14 @@ My little *toy* shell written in C (for learning how shells work).
 - [ ] ability to set env vars
 - [ ] get previous return code with "echo $?"
 - [ ] [input_processing] quotes as words
+- [ ] [input_processing] handle scrolling
 - [ ] [input_processing] {} shell expansion
+- [ ] [input_processing] handle C-d
 - [ ] [shell_builtins] chdir
 - [ ] [shell_builtins] type
 - [ ] autocomplete (send chars to stdin?)
 - [ ] [stderr] proper error msg from subproc
+- [ ] [input_processing] expand ~ to home
 - [x] '\\' to avoid sending input with newline
 
 ## About the Repo

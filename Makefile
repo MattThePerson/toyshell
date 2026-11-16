@@ -1,7 +1,7 @@
 .SECONDARY:
 
 CC = gcc
-CFLAGS = -std=c99 -g
+CFLAGS = -std=c99 -g -Wwrite-strings
 
 SRC = src
 OBJ = obj
@@ -24,7 +24,7 @@ build: dist/$(DEFAULT)
 # = RUN ================
 
 run/%: $(DIST)/%
-	./$(DIST)/$*
+	./$(DIST)/$* $(ARGS)
 
 # = BUILD ====================
 
