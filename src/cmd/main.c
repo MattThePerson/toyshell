@@ -5,9 +5,13 @@
 #include <string.h>
 #include <sys/wait.h>
 #include <unistd.h>
-// #include <signal.h>
 #include "../internal/helper.h"
 #include "../internal/ansi.h"
+#include "../internal/log.h"
+#include <readline/readline.h>
+#include <readline/history.h>
+
+// rl_read_key();
 
 #define BUFFER_L 4096 // 2^12
 #define BUFFER_M 256  // 2^8
@@ -16,10 +20,9 @@
 // NOTE: temp function
 void TEMP_print_words(char **words, size_t n) {
     for (size_t i = 0; i < n + 1; i++) {
-        // if (words[i] == NULL) {
-        //     printf("NULLLL\n");
-        //     continue;
-        // }
+        if (words[i] == NULL) {
+            break;
+        }
         printf("w[%zu]: '%s'\n", i, words[i]);
     }
 }
@@ -36,9 +39,12 @@ void get_user_input(char *buffer, size_t maxlen) {
             } else {
                 break;
             }
-        }
-        if (ch == '\\') {
+        } else if (ch == '\\') {
             nl_flag = true;
+        } else if (ch == EOF) {
+            puts(""); // else leaves % in stdin
+            exit(0);
+            break;
         }
         buffer[idx++] = ch;
         assert(idx < maxlen && "user input exceeded buffer size");
@@ -56,16 +62,16 @@ void signalHandler(int sig) { printf("Interrupt handled: %d", sig); }
 
 int main() {
 
+    // char *ret = readline("some me something > ");
+    // DEBUGS(ret);
+    // return 0;
+
     // signal(SIGINT, signalHandler);
 
     const char *HOME = getenv("HOME");
-    // const char *HOST = getenv("PWD");
-    //
-    // DEBUGS(HOST);
 
-    // setenv("TEST", "1234", 0);
-
-    char buffer[BUFFER_L];
+    // char buffer[BUFFER_L];
+    char *buffer;
     char *words[BUFFER_S];
     char *cmd;
     char cwd[BUFFER_M];
@@ -76,7 +82,10 @@ int main() {
 
     getcwd_(cwd, BUFFER_M);
 
+    buffer = malloc(sizeof(char));
+
     while (1) {
+
 
         // get input
         get_showdir(cwd, HOME, showdir, BUFFER_S);
@@ -84,13 +93,20 @@ int main() {
         if (status > 0) {
             statuscol = REDB;
         }
-        printf("%s%d %s%s %s%s%s ", statuscol, status, BLUE, showdir, YELLOWBI, prompt_symbol,
+        char *S;
+        sprintf(S, "%s%d %s%s %s%s%s ", statuscol, status, BLUE, showdir, YELLOWBI, prompt_symbol,
                RESET);
-        memset(buffer, 0, BUFFER_L);
-        get_user_input(buffer, BUFFER_L);
+        // memset(buffer, 0, BUFFER_L);
+        // get_user_input(buffer, BUFFER_L);
+        free(buffer);
+        buffer = readline(S);
+        if (strlen(buffer) > 0) {
+            add_history(buffer);
+        }
         if (split_shell_command(buffer, words, BUFFER_L) == 0) {
             continue;
         }
+        // TEMP_print_words(words, BUFFER_S);
 
         // Save into command history
         // ...

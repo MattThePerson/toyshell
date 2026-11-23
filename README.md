@@ -14,7 +14,6 @@ My little *toy* shell written in C (for learning how shells work).
 - [ ] [input_processing] {} shell expansion
 - [ ] [input_processing] * shell expansion
 - [ ] [input_processing] expand ~ as home
-- [ ] [input_processing] handle C-d
 - [ ] [shell_builtins] type
 - [ ] [shell_builtins] alias
 - [ ] [exec] correct error return codes
@@ -25,6 +24,8 @@ My little *toy* shell written in C (for learning how shells work).
 - [ ] cwd history
 - [ ] [evaluation] of $() eg: `ls -l $(which apt)`
 - [ ] "" and '' multilines until closed (also {} when used with ${})
+- [ ] & (at end) to spawn as separate process
+- [x] [input_processing] handle C-d
 - [x] [input_processing] **ENVVARS** expand $ENV variables
 - [x] # comments (disable)
 - [x] [shell_builtins] chdir
@@ -51,6 +52,9 @@ echo        # optional: both exe and builtin
 exit        # special (according to sh)
 jobs/fg
 set/unset
+disown      # used after & to disown process
+complete    # bash (maybe dont reimplement)
+exec
 ```
 
 ## About the Repo

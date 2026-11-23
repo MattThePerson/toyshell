@@ -3,6 +3,8 @@
 CC = gcc
 # CFLAGS = -std=c99 -g -Wall -Wextra -Wwrite-strings -Wshadow -Wformat=2 -Wnull-dereference
 CFLAGS = -std=c99 -g
+LDFLAGS =
+LDLIBS = #-lreadline
 
 SRC = src
 OBJ = obj
@@ -31,7 +33,7 @@ run/%: $(DIST)/%
 
 $(DIST)/%: $(CMDOBJ)/%.o $(OBJFILES)
 	@mkdir -p $(@D)
-	$(CC) $^ -o $@
+	$(CC) $^ $(LDFLAGS) -o $@ $(LDLIBS)
 
 $(INTOBJ)/%.o: $(INTSRC)/%.c
 	@mkdir -p $(@D)
