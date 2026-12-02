@@ -13,21 +13,26 @@ INTOBJ = $(OBJ)/internal
 CMDSRC = $(SRC)/cmd
 CMDOBJ = $(OBJ)/cmd
 
-DEFAULT = main
+DEFAULT = toysh
+DTARGET = $(DIST)/$(DEFAULT)
 
 SRCFILES = $(wildcard $(INTSRC)/*.c) $(wildcard $(INTSRC)/**/*.c)
 OBJFILES = $(patsubst $(INTSRC)/%.c,$(INTOBJ)/%.o,$(SRCFILES))
 
-default: clean run
-run: run/$(DEFAULT)
-build: dist/$(DEFAULT)
+BINDIR = /usr/local/bin
 
-# = RUN ================
+default: build
+
+# = RUN ======================
+
+run: run/$(DEFAULT)
 
 run/%: $(DIST)/%
 	@./$(DIST)/$* $(ARGS)
 
 # = BUILD ====================
+
+build: $(DTARGET)
 
 $(DIST)/%: $(CMDOBJ)/%.o $(OBJFILES)
 	@mkdir -p $(@D)
@@ -40,6 +45,16 @@ $(INTOBJ)/%.o: $(INTSRC)/%.c
 $(CMDOBJ)/%.o: $(CMDSRC)/%.c
 	@mkdir -p $(@D)
 	$(CC) $(CFLAGS) -c $< -o $@
+
+# = INSTALL ==================
+
+install:
+	@test -f $(DTARGET) || { echo "error: $(DTARGET) not found, run 'make' first" >&2; exit 1; }
+	install -d $(BINDIR)
+	install -m 755 $(DTARGET) $(BINDIR)/
+
+uninstall:
+	rm -rf $(BINDIR)/$(notdir $(DTARGET))
 
 # = MISC ================
 
